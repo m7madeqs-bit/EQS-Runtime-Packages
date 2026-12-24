@@ -110,13 +110,13 @@
       "package": {
         "source": {
           "type": "https-file",
-          "url": "https://github.com/m7madeqs-bit/EQS-Runtime-Packages/releases/download/attachments-v1/EQS_OCR_Bootstrapper_1.0.6_Repair18.zip",
-          "fileName": "EQS_OCR_Bootstrapper_1.0.6_Repair18.zip"
+          "url": "https://github.com/m7madeqs-bit/EQS-Runtime-Packages/releases/download/folder-zips-v1/EQS_OCR_Bootstrapper_1.0.6_GitHub.zip",
+          "fileName": "EQS_OCR_Bootstrapper_1.0.6_GitHub.zip"
         },
         "integrity": {
           "algorithm": "SHA-256",
-          "sha256": "0ef3e34ef046125110b35bb049f6632675e4b1e4fe8671c4c933ac4d3a142167",
-          "sizeBytes": 440116
+          "sha256": "d7aac309b4ece1e3d6b755dd1eafce4579f27e78aff7442682603d3d345b6c66",
+          "sizeBytes": 141727
         },
         "archive": {
           "type": "zip",
