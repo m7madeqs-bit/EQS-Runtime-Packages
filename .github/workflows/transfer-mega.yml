@@ -1,0 +1,42 @@
+name: Transfer verified MEGA attachments
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/transfer-mega.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: eqs-attachments-transfer
+  cancel-in-progress: false
+
+jobs:
+  transfer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Install official MEGAcmd
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 --connect-timeout 20 --max-time 180 \
+            https://mega.nz/linux/repo/xUbuntu_24.04/amd64/megacmd-xUbuntu_24.04_amd64.deb \
+            -o "$RUNNER_TEMP/megacmd.deb"
+          sudo apt-get update -qq
+          sudo apt-get install -y "$RUNNER_TEMP/megacmd.deb"
+          command -v mega-get
+      - name: Download, verify and publish
+        shell: bash
+        env:
+          EQS_MEGA_CATALOG: ${{ secrets.EQS_MEGA_CATALOG }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}/.github/scripts/transfer_mega.py" \
+            -o "$RUNNER_TEMP/transfer_mega.py"
+          python3 "$RUNNER_TEMP/transfer_mega.py"
+
