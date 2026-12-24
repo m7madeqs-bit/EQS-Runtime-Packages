@@ -1,0 +1,89 @@
+name: Publish verified missing EQS ZIP packages
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-folder-zips.yml]
+permissions:
+  contents: write
+concurrency:
+  group: eqs-folder-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Install MEGAcmd
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 https://mega.nz/linux/repo/xUbuntu_24.04/amd64/megacmd-xUbuntu_24.04_amd64.deb -o "$RUNNER_TEMP/megacmd.deb"
+          sudo apt-get update -qq
+          sudo apt-get install -y "$RUNNER_TEMP/megacmd.deb"
+      - name: Download to temporary storage
+        env:
+          EQS_MEGA_FOLDER: ${{ secrets.EQS_MEGA_FOLDER }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mega-folder"
+          if ! mega-get "$EQS_MEGA_FOLDER" "$RUNNER_TEMP/mega-folder" >"$RUNNER_TEMP/mega-private.log" 2>&1; then
+            echo "::error::MEGA download failed"; exit 1
+          fi
+      - name: Verify ZIPs and publish a new release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, subprocess, zipfile
+          expected = json.loads(r'''[{"path":"Attachments/EQS-Runtimes-8.0.31-x64.zip","sha256":"fb6681e3313a534718dde4dc140a92f1cc87588465d9346ed544e9825f6572ca","bytes":70492762},{"path":"Attachments/EQS.CardCrop-2.0.4-win-x64.zip","sha256":"41b52c1311e4c9402e1d6b7bf980c6b5a51e16ed6e34e30bd4d087705ad1d2ff","bytes":65158835},{"path":"Attachments/EQS.CardCrop-3.0.0-win-x64.zip","sha256":"44764cd3a22dede88dbc336bfce2ff47e129e76e886dede164a906b87393f0cf","bytes":65161564},{"path":"Attachments/EQS_Archive_Assistant_Client_20261105_2340.zip","sha256":"8c96d684c930a7e52f3087a10039652355ca9ca71f3de13134cde454fcf6e7c2","bytes":117334043},{"path":"Attachments/EQS_CardCrop_Updater_1.0.4.zip","sha256":"4fa5191905cdc10fbb680b5133f6e50dd585cd5c96caa582bb44e334521a665a","bytes":41201997},{"path":"Attachments/EQS_WebView2_Runtime_Bootstrapper_1.3.271.7.zip","sha256":"3829c9adea65d4b2e960afce680184057463e5229b2d6771021ef2e593ffa883","bytes":1744072},{"path":"Attachments/OCR/EQS_OCR_Advanced_1.0.6_win-x64.zip","sha256":"88c3c26d75fceac75ea67afb15aae8e7722ed2dc9de9e136aed316bedf7a4890","bytes":187602376},{"path":"Attachments/OCR/EQS_OCR_Basic_1.0.6_win-x64.zip","sha256":"a96656d219f64c9f82daa1d9502b25a8091febbdb6e74a6de30aa3a992cca38a","bytes":148790234},{"path":"Attachments/OCR/EQS_OCR_Bootstrapper_1.0.6.zip","sha256":"45547fa9e6ad7a6b6dcfe6ef0b340a96d5397c0e2b84aa1f00498feb46e2f144","bytes":407604},{"path":"Attachments/OCR/EQS_OCR_Bootstrapper_1.0.6_MegaUpload.zip","sha256":"17676aa979ce1c8c2c83fdb0d56c2b4ea8abf34b9e5542b682438716a32ed32e","bytes":439706},{"path":"Attachments/OCR/EQS_OCR_Complete_1.0.6_win-x64.zip","sha256":"a9a7a1dafbc7ff3739daf381b83ebd6ccb28543a17fb224380441dc617f8df55","bytes":336392097},{"path":"Attachments/VIRDI-V-FOH02-Driver-v2.0-for-EQS-Updater.zip","sha256":"30524fea6fc1bcf22cffb9876e188ababdc50b0eb23fb129c4b3742dde427012","bytes":6632081},{"path":"Attachments/VIRDI-V-FOH02-Updater-1.0.0-final4.zip","sha256":"ee69d70e68f23c5ff092f1031afbca8ef168bc5197550ddb6c5f4f3b7579a465","bytes":10745425}]''')
+          root = pathlib.Path(os.environ["RUNNER_TEMP"]) / "mega-folder"
+          tag = "folder-zips-v1"
+          repo = os.environ["REPO"]
+          def gh(*args):
+              p = subprocess.run(["gh", *args], capture_output=True, text=True)
+              if p.returncode:
+                  raise RuntimeError("GitHub release operation failed: " + args[0])
+              return p.stdout
+          files = []
+          for item in expected:
+              p = root / item["path"]
+              if not p.is_file() or p.is_symlink() or p.stat().st_size != item["bytes"]:
+                  raise RuntimeError("Missing or wrong size: " + item["path"])
+              h = hashlib.sha256()
+              with p.open("rb") as f:
+                  for block in iter(lambda: f.read(1048576), b""):
+                      h.update(block)
+              if h.hexdigest() != item["sha256"]:
+                  raise RuntimeError("Hash mismatch: " + item["path"])
+              with zipfile.ZipFile(p) as z:
+                  bad = z.testzip()
+                  if bad is not None:
+                      raise RuntimeError("Invalid ZIP: " + item["path"])
+              files.append(p)
+          if len({p.name for p in files}) != len(files):
+              raise RuntimeError("Duplicate asset names")
+          exists = subprocess.run(["gh", "release", "view", tag, "--repo", repo], capture_output=True)
+          if exists.returncode == 0:
+              raise RuntimeError("Release already exists; not overwriting")
+          gh("release", "create", tag, "--repo", repo, "--draft", "--title", "EQS verified folder ZIPs v1", "--notes", "ZIP packages verified against the inventory SHA-256. Updater catalog is not modified.")
+          for p in files:
+              gh("release", "upload", tag, str(p), "--repo", repo)
+          releases = json.loads(gh("api", "repos/" + repo + "/releases?per_page=100"))
+          release = next(r for r in releases if r["tag_name"] == tag)
+          digests = {a.get("digest") for a in release["assets"]}
+          if not all("sha256:" + x["sha256"] in digests for x in expected):
+              raise RuntimeError("GitHub asset digest verification failed; release remains draft")
+          gh("release", "edit", tag, "--repo", repo, "--draft=false")
+          print("Published verified ZIPs:", len(files))
+          PY
+      - name: Clean temporary files
+        if: always()
+        shell: bash
+        run: |
+          rm -rf -- "$RUNNER_TEMP/mega-folder"
+          rm -f -- "$RUNNER_TEMP/mega-private.log"
