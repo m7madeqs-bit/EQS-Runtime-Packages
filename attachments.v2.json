@@ -1,0 +1,410 @@
+{
+  "schemaVersion": 2,
+  "catalogVersion": "2026.12.24",
+  "defaults": {
+    "integrityAlgorithm": "SHA-256",
+    "reuseVerifiedCache": true,
+    "extractSafely": true,
+    "neverInstallSilently": true
+  },
+  "attachments": [
+    {
+      "id": "zkteco-zk9500-1.0.0",
+      "product": "ZK9500FingerprintLab",
+      "title": "ZKTeco ZK9500 Fingerprint Workbench",
+      "description": "تجهيز برنامج البصمة وتعريف ZKTeco الرسمي ونسخ المكتبات المطابقة لمعمارية النظام.",
+      "version": "1.0.0",
+      "ui": {
+        "tabTitle": "جهاز البصمة ZKTeco ZK9500"
+      },
+      "package": {
+        "source": {
+          "type": "https-file",
+          "url": "https://github.com/m7madeqs-bit/EQS-Runtime-Packages/releases/download/attachments-v1/ZK9500FingerprintLab_Update_1.0.0.zip",
+          "fileName": "ZK9500FingerprintLab_Update_1.0.0.zip"
+        },
+        "integrity": {
+          "algorithm": "SHA-256",
+          "sha256": "38ea08c8078e841b1881980772dc3aad64ccec4d125149a93afcbb96dcb9564c",
+          "sizeBytes": 15275074
+        },
+        "archive": {
+          "type": "zip",
+          "extractSafely": true
+        }
+      },
+      "installation": {
+        "mode": "ZktecoSetup",
+        "requiresAdministrator": true,
+        "autoOpenInstaller": false,
+        "preserveUserData": true,
+        "driver": {
+          "installerRelativePath": "payload/Installer/ZKTeco/setup.exe",
+          "officialOnly": true
+        },
+        "runtime": {
+          "architectures": {
+            "x64": [
+              {
+                "source": "payload/Runtime/ZKTeco/x64/libzkfp.dll",
+                "destination": "Runtime/ZKTeco/x64/libzkfp.dll"
+              },
+              {
+                "source": "payload/Runtime/ZKTeco/x64/libzkfpcsharp.dll",
+                "destination": "Runtime/ZKTeco/x64/libzkfpcsharp.dll"
+              }
+            ],
+            "x86": [
+              {
+                "source": "payload/Runtime/ZKTeco/x86/libzkfp.dll",
+                "destination": "Runtime/ZKTeco/x86/libzkfp.dll"
+              },
+              {
+                "source": "payload/Runtime/ZKTeco/x86/libzkfpcsharp.dll",
+                "destination": "Runtime/ZKTeco/x86/libzkfpcsharp.dll"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "eqs-archive-assistant-1.1.0",
+      "product": "EQS.Archive.Assistant",
+      "title": "EQS Archive Assistant - مساعد الأرشفة",
+      "description": "حزمة مساعد الأرشفة.",
+      "version": "1.1.0",
+      "ui": {
+        "tabTitle": "مساعد الأرشفة"
+      },
+      "package": {
+        "source": {
+          "type": "https-file",
+          "url": "https://github.com/m7madeqs-bit/EQS-Runtime-Packages/releases/download/attachments-v1/EQS.Archive.Assistant-Plus.zip",
+          "fileName": "EQS.Archive.Assistant-Plus.zip"
+        },
+        "integrity": {
+          "algorithm": "SHA-256",
+          "sha256": "213deedd5604c2292df5a7a8e749fb6520805c62b84b3af13b31acc056a33471",
+          "sizeBytes": 50172186
+        },
+        "archive": {
+          "type": "zip",
+          "extractSafely": true
+        }
+      },
+      "installation": {
+        "mode": "DownloadOnly",
+        "preserveUserData": true
+      }
+    },
+    {
+      "id": "eqs-ocr-bootstrapper-1.0.6",
+      "product": "EQS.Ocr",
+      "title": "قارئ بيانات البطاقة الشخصية",
+      "description": "مثبت محرك OCR العربي والإنجليزي مع دعم صور البطاقة الأمامية والخلفية.",
+      "version": "1.0.6",
+      "ui": {
+        "tabTitle": "قارئ بيانات البطاقة الشخصية"
+      },
+      "package": {
+        "source": {
+          "type": "https-file",
+          "url": "https://github.com/m7madeqs-bit/EQS-Runtime-Packages/releases/download/attachments-v1/EQS_OCR_Bootstrapper_1.0.6_Repair18.zip",
+          "fileName": "EQS_OCR_Bootstrapper_1.0.6_Repair18.zip"
+        },
+        "integrity": {
+          "algorithm": "SHA-256",
+          "sha256": "0ef3e34ef046125110b35bb049f6632675e4b1e4fe8671c4c933ac4d3a142167",
+          "sizeBytes": 440116
+        },
+        "archive": {
+          "type": "zip",
+          "extractSafely": true
+        }
+      },
+      "installation": {
+        "mode": "LaunchInstaller",
+        "launchFileName": "EQS.Ocr.Setup.exe",
+        "requiresUserApproval": true,
+        "autoOpenInstaller": true,
+        "preserveUserData": true
+      }
+    },
+    {
+      "id": "microsoft-webview2-evergreen-standalone-x64-1.3.233.3",
+      "product": "Microsoft.WebView2",
+      "title": "مثبت WebView2 الكامل دون إنترنت (x64)",
+      "description": "حزمة Microsoft WebView2 Evergreen Standalone للتثبيت بدون الحاجة لتنزيل مكونات إضافية أثناء التثبيت.",
+      "version": "1.3.233.3",
+      "ui": {
+        "tabTitle": "متطلب WebView2"
+      },
+      "package": {
+        "source": {
+          "type": "https-file",
+          "url": "https://github.com/m7madeqs-bit/EQS-Runtime-Packages/releases/download/attachments-v1/Microsoft.WebView2.Evergreen.Standalone.Offline.x64.zip",
+          "fileName": "Microsoft.WebView2.Evergreen.Standalone.Offline.x64.zip"
+        },
+        "integrity": {
+          "algorithm": "SHA-256",
+          "sha256": "F3822FF1C06C08A31C8226B8CF66AC88A637B7B2D895362189A4A644BB9F6943",
+          "sizeBytes": 199179146
+        },
+        "archive": {
+          "type": "zip",
+          "extractSafely": true
+        }
+      },
+      "installation": {
+        "mode": "LaunchInstaller",
+        "launchFileName": "MicrosoftEdgeWebView2RuntimeInstallerX64.exe",
+        "requiresUserApproval": true,
+        "autoOpenInstaller": true,
+        "preserveUserData": true
+      }
+    },
+    {
+      "id": "virdi-v-foh02-driver-1.0.1",
+      "product": "VIRDI.V-FOH02.Driver",
+      "title": "تعريف جهاز البصمة VIRDI V-FOH02",
+      "description": "حزمة تعريف VIRDI مع Runtime x64 محدّث بمكونات إصلاح الشركة لتجمّد FOH02. إصدار تجريبي لفحص الجهاز؛ يفتح مثبت التعريف التفاعلي بموافقة المستخدم.",
+      "version": "1.0.1",
+      "ui": {
+        "tabTitle": "جهاز البصمة VIRDI V-FOH02"
+      },
+      "package": {
+        "source": {
+          "type": "https-file",
+          "url": "https://github.com/m7madeqs-bit/EQS-Runtime-Packages/releases/download/attachments-v1/VIRDI-V-FOH02-Updater-1.0.1.zip",
+          "fileName": "VIRDI-V-FOH02-Updater-1.0.1.zip"
+        },
+        "integrity": {
+          "algorithm": "SHA-256",
+          "sha256": "C2EE0CCCB5A9D698B4014372C507BC6F2EA1EEFE21D7A7DB6495EF514C1B9F1A",
+          "sizeBytes": 11993946
+        },
+        "archive": {
+          "type": "zip",
+          "extractSafely": true
+        }
+      },
+      "installation": {
+        "mode": "VirdiSetup",
+        "launchFileName": "setup.exe",
+        "requiresUserApproval": true,
+        "requiresAdministrator": true,
+        "autoOpenInstaller": true,
+        "preserveUserData": true,
+        "driver": {
+          "installerRelativePath": "payload/Installer/Virdi/setup.exe",
+          "officialOnly": true
+        },
+        "runtime": {
+          "architectures": {
+            "x64": [
+              {
+                "source": "payload/Runtime/Virdi/x64/FPLib.dll",
+                "destination": "Runtime/Virdi/x64/FPLib.dll",
+                "sha256": "FC97E901BCC27E9168C4E695AF32BCE86786F691B54BE32400D562EE003BF8E8"
+              },
+              {
+                "source": "payload/Runtime/Virdi/x64/VHMLib.dll",
+                "destination": "Runtime/Virdi/x64/VHMLib.dll",
+                "sha256": "72728F3CC5FFA2F2DCEF3C623AE71094048AA80051F8484E470C788E9E4EC752"
+              },
+              {
+                "source": "payload/Runtime/Virdi/x64/NSearchMC.dll",
+                "destination": "Runtime/Virdi/x64/NSearchMC.dll",
+                "sha256": "85DEBA1CBE7FAC2A8910276EB0FDD740E7E4B523D5417CF16B77218B7A1251DE"
+              },
+              {
+                "source": "payload/Runtime/Virdi/x64/UCBioBSP.dll",
+                "destination": "Runtime/Virdi/x64/UCBioBSP.dll",
+                "sha256": "0040B5FAB2C1F3D353D4654EE577A3A1D5F05E7035103CA1E923A74FCC0B8ED7"
+              },
+              {
+                "source": "payload/Runtime/Virdi/x64/UNIONCOMM.SDK.UCBioBSP.dll",
+                "destination": "Runtime/Virdi/x64/UNIONCOMM.SDK.UCBioBSP.dll",
+                "sha256": "B9FC65DDF7A1B06F58B1AE48BF87B7715D8CEEC45224887ADA2D711A3E404371"
+              },
+              {
+                "source": "payload/Runtime/Virdi/x64/UCBioBSPJNI.dll",
+                "destination": "Runtime/Virdi/x64/UCBioBSPJNI.dll",
+                "sha256": "25E305A8CF10AE200DCD440C26FD7A2A63A6AF39BBE098FFCAD000F33149F3FF"
+              },
+              {
+                "source": "payload/Runtime/Virdi/x64/VirdiFP.dll",
+                "destination": "Runtime/Virdi/x64/VirdiFP.dll",
+                "sha256": "71455FD418883A06D9CE0092743382E0095BD12E88FAE86AF530A723136FC9EE"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "virdi-ucbiobsp-sdk-3.7.3",
+      "product": "VIRDI.UCBioBSP.SDK",
+      "title": "حزمة VIRDI UCBioBSP SDK",
+      "description": "حزمة SDK المرفوعة لجهاز VIRDI. يتم تنزيلها كحزمة مرجعية للموافقة والاختبار فقط، ولا يتم تثبيتها بصمت ولا نسخ ملفاتها إلى مجلدات Windows.",
+      "version": "3.7.3",
+      "ui": {
+        "tabTitle": "SDK جهاز VIRDI"
+      },
+      "package": {
+        "source": {
+          "type": "https-file",
+          "url": "https://github.com/m7madeqs-bit/EQS-Runtime-Packages/releases/download/attachments-v1/v3.7.3-20140117.EQS-VIRDI-SDK-20261105.zip",
+          "fileName": "v3.7.3-20140117 EQS-VIRDI-SDK-20261105.zip"
+        },
+        "integrity": {
+          "algorithm": "SHA-256",
+          "sha256": "C7DA0F5708DC544B7A84EC958428615214D7C0219D6CF0C01B01EEACE8093619",
+          "sizeBytes": 53185483
+        },
+        "archive": {
+          "type": "zip",
+          "extractSafely": true
+        }
+      },
+      "installation": {
+        "mode": "DownloadOnly",
+        "requiresUserApproval": true,
+        "preserveUserData": true
+      }
+    },
+    {
+      "id": "digitalpersona-uareu4500-nonwbf-driver-4.1.1.221",
+      "product": "DigitalPersona.UareU4500.NonWBF.Driver",
+      "title": "تعريف جهاز البصمة DigitalPersona U.are.U 4500 — Non-WBF",
+      "description": "تعريف DigitalPersona Legacy / Non-WBF بالإصدار 4.1.1.221. يختار المثبت المناسب لويندوز x64 أو x86 ويفتح التثبيت التفاعلي بموافقة المستخدم. لا يدعم ARM64.",
+      "version": "4.1.1.221",
+      "ui": {
+        "tabTitle": "تعريف DigitalPersona 4500 — Non-WBF"
+      },
+      "package": {
+        "source": {
+          "type": "https-file",
+          "url": "https://github.com/m7madeqs-bit/EQS-Runtime-Packages/releases/download/attachments-v1/DigitalPersona-UareU4500-NonWBF-Driver-4.1.1.221-for-EQS-Updater.zip",
+          "fileName": "DigitalPersona-UareU4500-NonWBF-Driver-4.1.1.221-for-EQS-Updater.zip"
+        },
+        "integrity": {
+          "algorithm": "SHA-256",
+          "sha256": "6CC81614286C22E5262B4AFEFC1A2B2AA1A8F5EA69EDC371C559D554968AEEA5",
+          "sizeBytes": 5244132
+        },
+        "archive": {
+          "type": "zip",
+          "extractSafely": true
+        }
+      },
+      "installation": {
+        "mode": "LaunchInstaller",
+        "launchFileName": "Install-DigitalPersona-NonWBF.cmd",
+        "requiresUserApproval": true,
+        "autoOpenInstaller": true,
+        "preserveUserData": true
+      }
+    },
+    {
+      "id": "biomini-fingerprint-driver-2.2.1",
+      "product": "Xperix.BioMini.Driver",
+      "title": "تعريف جهاز البصمة BioMini",
+      "description": "مثبت تعريف البصمة BioMini من Xperix بالإصدار 2.2.1. يفتح المثبت التفاعلي لإكمال التثبيت بموافقة المستخدم.",
+      "version": "2.2.1",
+      "ui": {
+        "tabTitle": "تعريف جهاز البصمة BioMini"
+      },
+      "package": {
+        "source": {
+          "type": "https-file",
+          "url": "https://github.com/m7madeqs-bit/EQS-Runtime-Packages/releases/download/attachments-v1/BioMini-Fingerprint-Driver-2.2.1-for-EQS-Updater.zip",
+          "fileName": "BioMini-Fingerprint-Driver-2.2.1-for-EQS-Updater.zip"
+        },
+        "integrity": {
+          "algorithm": "SHA-256",
+          "sha256": "667AEE5CB89FCD1FA0E2E5D0D9C9DF29F68D3D6C66E0E4691CA23455C618D2CD",
+          "sizeBytes": 259811
+        },
+        "archive": {
+          "type": "zip",
+          "extractSafely": true
+        }
+      },
+      "installation": {
+        "mode": "LaunchInstaller",
+        "launchFileName": "BioMini-Fingerprint-Driver-v2.2.1.exe",
+        "requiresUserApproval": true,
+        "autoOpenInstaller": true,
+        "preserveUserData": true
+      }
+    },
+    {
+      "id": "zkteco-zk4500-driver-5.3.0.33",
+      "product": "ZKTeco.ZK4500.Driver",
+      "title": "تعريف جهاز البصمة ZKTeco ZK4500",
+      "description": "مثبت Fingerprint Reader Standard Driver من ZKTeco بالإصدار 5.3.0.33. يذكر ملف Readme دعم ZK4500 صراحةً. يفتح المثبت التفاعلي لإكمال التثبيت بموافقة المستخدم.",
+      "version": "5.3.0.33",
+      "ui": {
+        "tabTitle": "جهاز البصمة ZKTeco ZK4500"
+      },
+      "package": {
+        "source": {
+          "type": "https-file",
+          "url": "https://github.com/m7madeqs-bit/EQS-Runtime-Packages/releases/download/attachments-v1/ZKTeco-ZK4500-Driver-5.3.0.33-for-EQS-Updater.zip",
+          "fileName": "ZKTeco-ZK4500-Driver-5.3.0.33-for-EQS-Updater.zip"
+        },
+        "integrity": {
+          "algorithm": "SHA-256",
+          "sha256": "58342E10A9DFD34BF3A6FB60C9485D19616214EF2DAF3E25D2644A5CCFF0E458",
+          "sizeBytes": 13447317
+        },
+        "archive": {
+          "type": "zip",
+          "extractSafely": true
+        }
+      },
+      "installation": {
+        "mode": "LaunchInstaller",
+        "launchFileName": "setup.exe",
+        "requiresUserApproval": true,
+        "autoOpenInstaller": true,
+        "preserveUserData": true
+      }
+    },
+    {
+      "id": "eqs-cardcrop-1.0.5",
+      "product": "EQS.CardCrop",
+      "title": "مساعد قصّ البطاقات",
+      "description": "تثبيت مساعد قصّ البطاقات المستقل، مع دعم القص الفردي والجماعي.",
+      "version": "1.0.5",
+      "ui": {
+        "tabTitle": "قصّ البطاقات"
+      },
+      "package": {
+        "source": {
+          "url": "https://github.com/m7madeqs-bit/EQS-Runtime-Packages/releases/download/attachments-v1/EQS_CardCrop_Updater_1.0.5.zip",
+          "type": "https-file",
+          "fileName": "EQS_CardCrop_Updater_1.0.5.zip"
+        },
+        "integrity": {
+          "algorithm": "SHA-256",
+          "sha256": "c3e1df421cc4314b65f9841331087167b13d9ed881fad4ca97e92e2dc6cc4b94",
+          "sizeBytes": 41211867
+        },
+        "archive": {
+          "type": "zip",
+          "extractSafely": true
+        }
+      },
+      "installation": {
+        "mode": "LaunchInstaller",
+        "launchFileName": "EQS.CardCrop.Setup.exe",
+        "autoOpenInstaller": true,
+        "preserveUserData": true,
+        "requiresUserApproval": true
+      }
+    }
+  ]
+}
