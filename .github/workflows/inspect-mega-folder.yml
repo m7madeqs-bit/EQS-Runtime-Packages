@@ -26,7 +26,7 @@ jobs:
           set -euo pipefail
           if [[ -z "${EQS_MEGA_FOLDER:-}" ]]; then echo "::error::Missing EQS_MEGA_FOLDER secret"; exit 1; fi
           mkdir -p "$RUNNER_TEMP/mega-folder"
-          if ! mega-get -q "$EQS_MEGA_FOLDER" "$RUNNER_TEMP/mega-folder" >"$RUNNER_TEMP/mega-private.log" 2>&1; then
+          if ! mega-get "$EQS_MEGA_FOLDER" "$RUNNER_TEMP/mega-folder" >"$RUNNER_TEMP/mega-private.log" 2>&1; then
             echo "::error::MEGA download failed. Check link availability, quota or network. No files were published."
             exit 1
           fi
@@ -49,6 +49,8 @@ jobs:
           for p in sorted(root.rglob("*")):
               if not p.is_file() or p.is_symlink():
                   continue
+              if p.stat().st_size == 0:
+                  raise SystemExit("Empty file detected; download may be incomplete. Inventory rejected.")
               h = hashlib.sha256()
               with p.open("rb") as f:
                   for chunk in iter(lambda: f.read(1024 * 1024), b""):
