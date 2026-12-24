@@ -1,0 +1,78 @@
+name: Inspect MEGA folder (private inventory)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Install MEGAcmd
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 https://mega.nz/linux/repo/xUbuntu_24.04/amd64/megacmd-xUbuntu_24.04_amd64.deb -o "$RUNNER_TEMP/megacmd.deb"
+          sudo apt-get update -qq
+          sudo apt-get install -y "$RUNNER_TEMP/megacmd.deb"
+      - name: Download into temporary runner storage
+        env:
+          EQS_MEGA_FOLDER: ${{ secrets.EQS_MEGA_FOLDER }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${EQS_MEGA_FOLDER:-}" ]]; then echo "::error::Missing EQS_MEGA_FOLDER secret"; exit 1; fi
+          mkdir -p "$RUNNER_TEMP/mega-folder"
+          if ! mega-get -q "$EQS_MEGA_FOLDER" "$RUNNER_TEMP/mega-folder" >"$RUNNER_TEMP/mega-private.log" 2>&1; then
+            echo "::error::MEGA download failed. Check link availability, quota or network. No files were published."
+            exit 1
+          fi
+      - name: Compare hashes and encrypt inventory
+        env:
+          EQS_MEGA_FOLDER: ${{ secrets.EQS_MEGA_FOLDER }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, urllib.request
+          root = pathlib.Path(os.environ["RUNNER_TEMP"]) / "mega-folder"
+          req = urllib.request.Request("https://api.github.com/repos/" + os.environ["REPO"] + "/releases?per_page=100", headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json"})
+          with urllib.request.urlopen(req, timeout=60) as response:
+              releases = json.load(response)
+          known = {a.get("digest", "").removeprefix("sha256:").lower() for r in releases for a in r.get("assets", []) if (a.get("digest") or "").startswith("sha256:")}
+          files = []
+          for p in sorted(root.rglob("*")):
+              if not p.is_file() or p.is_symlink():
+                  continue
+              h = hashlib.sha256()
+              with p.open("rb") as f:
+                  for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                      h.update(chunk)
+              digest = h.hexdigest()
+              files.append({"path": str(p.relative_to(root)), "bytes": p.stat().st_size, "sha256": digest, "alreadyInInspectedReleases": digest in known})
+          if not files:
+              raise SystemExit("No files downloaded; no inventory created")
+          out = pathlib.Path(os.environ["RUNNER_TEMP"]) / "inventory.json"
+          out.write_text(json.dumps(files, ensure_ascii=False, indent=2), encoding="utf-8")
+          print("Files:", len(files), "Bytes:", sum(x["bytes"] for x in files))
+          print("Hash matches in inspected releases:", sum(x["alreadyInInspectedReleases"] for x in files))
+          PY
+          mkdir -p "$RUNNER_TEMP/encrypted"
+          openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:EQS_MEGA_FOLDER -in "$RUNNER_TEMP/inventory.json" -out "$RUNNER_TEMP/encrypted/inventory.json.enc"
+      - name: Save encrypted inventory only
+        uses: actions/upload-artifact@v4
+        with:
+          name: encrypted-mega-inventory
+          path: ${{ runner.temp }}/encrypted/inventory.json.enc
+          retention-days: 3
+      - name: Remove temporary private data
+        if: always()
+        shell: bash
+        run: |
+          rm -rf -- "$RUNNER_TEMP/mega-folder"
+          rm -f -- "$RUNNER_TEMP/inventory.json" "$RUNNER_TEMP/mega-private.log"
